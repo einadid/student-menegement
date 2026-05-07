@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--primary:#2563eb;--primary-dark:#1e40af;--secondary:#64748b;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--light:#f8fafc;--dark:#0f172a;--border:#e2e8f0}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f1f5f9;color:var(--dark);line-height:1.6}
+
+        /* LOGIN */
+        .login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+        .login-box{background:#fff;padding:40px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.1);width:100%;max-width:450px}
+        .logo{text-align:center;margin-bottom:20px}
+        .login-box h1{text-align:center;font-size:24px;margin-bottom:8px}
+        .login-box .subtitle{text-align:center;color:var(--secondary);margin-bottom:30px;font-size:14px}
+        .error-msg{background:#fee2e2;color:#991b1b;padding:12px;border-radius:8px;margin-bottom:15px;display:none;font-size:14px;text-align:center}
+        .success-msg{background:#d1fae5;color:#065f46;padding:12px;border-radius:8px;margin-bottom:15px;display:none;font-size:14px;text-align:center}
+        .form-group{margin-bottom:18px}
+        .form-group label{display:block;margin-bottom:6px;font-weight:500;font-size:14px}
+        .form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:8px;font-size:14px;transition:border-color .3s;background:#fff;font-family:inherit}
+        .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary)}
+        .checkbox-group{display:flex;align-items:center;gap:8px}
+        .checkbox-group input{width:18px;height:18px;cursor:pointer}
+        .checkbox-group label{margin:0;cursor:pointer;font-weight:400}
+        .btn{padding:11px 22px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+        .btn-primary{background:var(--primary);color:#fff}
+        .btn-primary:hover{background:var(--primary-dark)}
+        .btn-secondary{background:var(--secondary);color:#fff}
+        .btn-success{background:var(--success);color:#fff}
+        .btn-danger{background:var(--danger);color:#fff;padding:7px 14px;font-size:13px}
+        .btn-full{width:100%}
+        .demo-info{margin-top:25px;padding:15px;background:#fef3c7;border-radius:8px;border-left:4px solid var(--warning)}
+        .demo-info p{font-size:13px;margin:4px 0;color:#78350f}
+        .demo-info code{background:#fff;padding:2px 6px;border-radius:4px;font-weight:600;color:var(--primary)}
+
+        /* DASHBOARD */
+        .dashboard-page{display:none;min-height:100vh}
+        .sidebar{width:250px;background:var(--dark);color:#fff;position:fixed;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+        .sidebar-header{padding:22px 18px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:12px}
+        .sidebar-header h2{font-size:20px}
+        .sidebar-nav{flex:1;padding:15px 0}
+        .nav-item{display:flex;align-items:center;gap:12px;padding:13px 20px;color:#cbd5e1;text-decoration:none;transition:all .3s;border-left:3px solid transparent;cursor:pointer}
+        .nav-item:hover{background:rgba(255,255,255,0.05);color:#fff}
+        .nav-item.active{background:rgba(37,99,235,0.15);color:#fff;border-left-color:var(--primary)}
+        .sidebar-footer{padding:18px;border-top:1px solid rgba(255,255,255,0.1)}
+        .btn-logout{width:100%;padding:11px;background:transparent;color:#f87171;border:2px solid #f87171;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px;transition:all .3s}
+        .btn-logout:hover{background:#f87171;color:#fff}
+        .main-content{margin-left:250px;flex:1;min-height:100vh;background:var(--light)}
+        .top-bar{background:#fff;padding:18px 28px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+        .top-bar h1{font-size:22px}
+        .user-info{display:flex;align-items:center;gap:12px}
+        .user-info span{font-size:14px;color:var(--secondary);font-weight:500}
+        .avatar{width:38px;height:38px;background:var(--primary);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+        .page-content{padding:28px;display:none}
+        .page-content.active{display:block}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:28px}
+        .stat-card{background:#fff;padding:22px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.08);border:1px solid var(--border);display:flex;align-items:center;gap:18px;transition:transform .3s}
+        .stat-card:hover{transform:translateY(-3px)}
+        .stat-icon{width:55px;height:55px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+        .stat-card.blue .stat-icon{background:#dbeafe;color:var(--primary)}
+        .stat-card.green .stat-icon{background:#d1fae5;color:var(--success)}
+        .stat-card.orange .stat-icon{background:#fed7aa;color:var(--warning)}
+        .stat-card.purple .stat-icon{background:#e9d5ff;color:#9333ea}
+        .stat-details h3{font-size:28px;font-weight:700;margin-bottom:2px}
+        .stat-details p{font-size:13px;color:var(--secondary)}
+        .content-grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+        .card{background:#fff;padding:22px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.08);border:1px solid var(--border)}
+        .card h2{font-size:17px;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid var(--border)}
+        .table-responsive{overflow-x:auto}
+        table{width:100%;border-collapse:collapse}
+        table thead{background:#f8fafc}
+        table th{padding:11px;text-align:left;font-weight:600;font-size:12px;color:var(--secondary);text-transform:uppercase;border-bottom:2px solid var(--border)}
+        table td{padding:12px 11px;border-bottom:1px solid var(--border);font-size:14px}
+        table tr:hover{background:#f8fafc}
+        .text-center{text-align:center}
+        .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+        .badge-success{background:#d1fae5;color:#065f46}
+        .badge-danger{background:#fee2e2;color:#991b1b}
+        .badge-warning{background:#fef3c7;color:#78350f}
+        .badge-primary{background:#dbeafe;color:#1e40af}
+        .action-buttons{display:flex;flex-direction:column;gap:10px}
+        .action-btn{width:100%;padding:14px;background:#fff;border:2px solid var(--border);border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px;color:var(--dark);transition:all .3s}
+        .action-btn:hover{border-color:var(--primary);background:#f0f9ff;transform:translateX(4px)}
+        .action-btn svg{color:var(--primary)}
+        .page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:12px}
+        .search-input{padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:14px;min-width:240px}
+        .search-input:focus{outline:none;border-color:var(--primary)}
+        .form-inline{display:flex;gap:10px;flex-wrap:wrap}
+        .form-control{padding:10px 14px;border:2px solid var(--border);border-radius:8px;font-size:14px}
+        .modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.5)}
+        .modal.show{display:flex;align-items:center;justify-content:center;padding:20px}
+        .modal-content{background:#fff;border-radius:12px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto}
+        .modal-header{padding:22px;border-bottom:2px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+        .modal-header h2{font-size:18px}
+        .close{font-size:28px;font-weight:bold;color:var(--secondary);cursor:pointer}
+        .close:hover{color:var(--danger)}
+        .modal-content form{padding:22px}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+        .form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:18px;border-top:2px solid var(--border)}
+        .attendance-item{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#f8fafc;border-radius:8px;border:2px solid var(--border);margin-bottom:10px}
+        .student-info h4{font-size:15px;margin-bottom:3px}
+        .student-info p{font-size:13px;color:var(--secondary)}
+        .attendance-actions{display:flex;gap:8px}
+        .att-btn{padding:8px 18px;border:2px solid var(--border);border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;transition:all .3s;background:#fff;color:var(--secondary)}
+        .att-btn.p-active{background:#d1fae5;color:#065f46;border-color:var(--success)}
+        .att-btn.a-active{background:#fee2e2;color:#991b1b;border-color:var(--danger)}
+        .att-btn:hover{transform:scale(1.05)}
+        .btn-group{display:flex;gap:6px}
+        .btn-edit{background:#dbeafe;color:var(--primary);border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600}
+        .btn-edit:hover{background:var(--primary);color:#fff}
+        @media(max-width:1024px){.content-grid{grid-template-columns:1fr}}
+        @media(max-width:768px){.sidebar{display:none}.main-content{margin-left:0}.stats-grid{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr}.page-header{flex-direction:column;align-items:stretch}.search-input{width:100%;min-width:auto}}
+        @media(max-width:480px){.stats-grid{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="login-page">
+    <div class="login-box">
+        <div class="logo">
+            <svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+        </div>
+        <h1>Student Management System</h1>
+        <p class="subtitle">Login to your account</p>
+        <div id="errorMsg" class="error-msg"></div>
+        <div id="successMsg" class="success-msg"></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="loginUser" placeholder="Enter username" required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="Enter password" required autocomplete="off">
+            </div>
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="remember">
+                <label for="remember">Remember me</label>
+            </div>
+            <button type="submit" id="loginBtn" class="btn btn-primary btn-full">Login</button>
+            <div class="demo-info">
+                <p><strong>Demo Credentials:</strong></p>
+                <p>Username: <code>admin</code> | Password: <code>admin123</code></p>
+                <p>Username: <code>teacher</code> | Password: <code>teacher123</code></p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashPage" class="dashboard-page">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+            <h2>SMS</h2>
+        </div>
+        <nav class="sidebar-nav">
+            <a class="nav-item active" data-page="overview">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Dashboard
+            </a>
+            <a class="nav-item" data-page="students">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                Students
+            </a>
+            <a class="nav-item" data-page="attendance">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                Attendance
+            </a>
+            <a class="nav-item" data-page="results">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Results
+            </a>
+            <a class="nav-item" data-page="fees">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Fees
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn-logout" id="logoutBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h1 id="pageTitle">Dashboard</h1>
+            <div class="user-info">
+                <span id="userDisplay">Welcome</span>
+                <div class="avatar" id="userAvatar">A</div>
+            </div>
+        </header>
+
+        <!-- OVERVIEW -->
+        <div id="overviewSection" class="page-content active">
+            <div class="stats-grid">
+                <div class="stat-card blue"><div class="stat-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="stat-details"><h3 id="statTotal">0</h3><p>Total Students</p></div></div>
+                <div class="stat-card green"><div class="stat-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="stat-details"><h3 id="statPresent">0</h3><p>Present Today</p></div></div>
+                <div class="stat-card orange"><div class="stat-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div><div class="stat-details"><h3 id="statAbsent">0</h3><p>Absent Today</p></div></div>
+                <div class="stat-card purple"><div class="stat-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-details"><h3 id="statFees">৳0</h3><p>Fees Collected</p></div></div>
+            </div>
+            <div class="content-grid">
+                <div class="card"><h2>Recent Students</h2><div class="table-responsive"><table><thead><tr><th>ID</th><th>Name</th><th>Class</th><th>Status</th></tr></thead><tbody id="recentBody"><tr><td colspan="4" class="text-center">No data</td></tr></tbody></table></div></div>
+                <div class="card"><h2>Quick Actions</h2><div class="action-buttons">
+                    <button class="action-btn" onclick="goTo('students')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Add Student</button>
+                    <button class="action-btn" onclick="goTo('attendance')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg>Mark Attendance</button>
+                    <button class="action-btn" onclick="goTo('results')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>Add Results</button>
+                </div></div>
+            </div>
+        </div>
+
+        <!-- STUDENTS -->
+        <div id="studentsSection" class="page-content">
+            <div class="page-header">
+                <button class="btn btn-primary" onclick="openStuModal()">+ Add Student</button>
+                <input type="text" id="searchBox" placeholder="Search..." class="search-input" oninput="doSearch()">
+            </div>
+            <div class="card"><div class="table-responsive"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Class</th><th>Section</th><th>Actions</th></tr></thead><tbody id="stuBody"><tr><td colspan="7" class="text-center">No students</td></tr></tbody></table></div></div>
+        </div>
+
+        <!-- ATTENDANCE -->
+        <div id="attendanceSection" class="page-content">
+            <div class="page-header"><div class="form-inline">
+                <select id="attClass" class="form-control"><option value="">Select Class</option><option value="1">Class 1</option><option value="2">Class 2</option><option value="3">Class 3</option><option value="4">Class 4</option><option value="5">Class 5</option></select>
+                <input type="date" id="attDate" class="form-control">
+                <button class="btn btn-primary" onclick="loadAtt()">Load</button>
+            </div></div>
+            <div class="card"><div id="attList"></div><button class="btn btn-success" id="saveAttBtn" style="display:none;margin-top:18px" onclick="saveAtt()">Save Attendance</button></div>
+        </div>
+
+        <!-- RESULTS -->
+        <div id="resultsSection" class="page-content">
+            <div class="page-header">
+                <button class="btn btn-primary" onclick="openResModal()">+ Add Result</button>
+                <select id="filterResClass" class="form-control" onchange="loadRes()"><option value="">All Classes</option><option value="1">Class 1</option><option value="2">Class 2</option><option value="3">Class 3</option><option value="4">Class 4</option><option value="5">Class 5</option></select>
+            </div>
+            <div class="card"><div class="table-responsive"><table><thead><tr><th>Student</th><th>Exam</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Actions</th></tr></thead><tbody id="resBody"><tr><td colspan="6" class="text-center">No results</td></tr></tbody></table></div></div>
+        </div>
+
+        <!-- FEES -->
+        <div id="feesSection" class="page-content">
+            <div class="page-header">
+                <button class="btn btn-primary" onclick="openFeeModal()">+ Add Fee</button>
+                <select id="filterFee" class="form-control" onchange="loadFees()"><option value="">All</option><option value="paid">Paid</option><option value="unpaid">Unpaid</option><option value="partial">Partial</option></select>
+            </div>
+            <div class="card"><div class="table-responsive"><table><thead><tr><th>Student</th><th>Month</th><th>Amount</th><th>Paid</th><th>Status</th><th>Actions</th></tr></thead><tbody id="feeBody"><tr><td colspan="6" class="text-center">No records</td></tr></tbody></table></div></div>
+        </div>
+    </main>
+</div>
+
+<!-- STUDENT MODAL -->
+<div id="stuModal" class="modal"><div class="modal-content"><div class="modal-header"><h2 id="stuModalTitle">Add Student</h2><span class="close" onclick="closeModal()">&times;</span></div>
+<form id="stuForm" onsubmit="saveStu(event)"><input type="hidden" id="stuEditId">
+<div class="form-row"><div class="form-group"><label>Full Name *</label><input type="text" id="stuName" required></div><div class="form-group"><label>Email *</label><input type="email" id="stuEmail" required></div></div>
+<div class="form-row"><div class="form-group"><label>Phone *</label><input type="tel" id="stuPhone" required></div><div class="form-group"><label>Date of Birth *</label><input type="date" id="stuDOB" required></div></div>
+<div class="form-row"><div class="form-group"><label>Class *</label><select id="stuClass" required><option value="">Select</option><option value="1">Class 1</option><option value="2">Class 2</option><option value="3">Class 3</option><option value="4">Class 4</option><option value="5">Class 5</option></select></div><div class="form-group"><label>Section *</label><select id="stuSection" required><option value="">Select</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div></div>
+<div class="form-group"><label>Guardian</label><input type="text" id="stuGuardian"></div>
+<div class="form-group"><label>Address</label><textarea id="stuAddr" rows="2"></textarea></div>
+<div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+</form></div></div>
+
+<!-- RESULT MODAL -->
+<div id="resModal" class="modal"><div class="modal-content"><div class="modal-header"><h2>Add Result</h2><span class="close" onclick="closeModal()">&times;</span></div>
+<form id="resForm" onsubmit="saveRes(event)">
+<div class="form-group"><label>Student *</label><select id="resStu" required></select></div>
+<div class="form-row"><div class="form-group"><label>Exam *</label><select id="resExam" required><option value="">Select</option><option value="First Term">First Term</option><option value="Mid Term">Mid Term</option><option value="Final Term">Final Term</option></select></div><div class="form-group"><label>Subject *</label><select id="resSub" required><option value="">Select</option><option value="Bangla">Bangla</option><option value="English">English</option><option value="Math">Math</option><option value="Science">Science</option><option value="ICT">ICT</option></select></div></div>
+<div class="form-group"><label>Marks (0-100) *</label><input type="number" id="resMarks" min="0" max="100" required></div>
+<div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+</form></div></div>
+
+<!-- FEE MODAL -->
+<div id="feeModalBox" class="modal"><div class="modal-content"><div class="modal-header"><h2>Add Fee</h2><span class="close" onclick="closeModal()">&times;</span></div>
+<form id="feeForm" onsubmit="saveFee(event)">
+<div class="form-group"><label>Student *</label><select id="feeStu" required></select></div>
+<div class="form-row"><div class="form-group"><label>Month *</label><select id="feeMon" required><option value="">Select</option><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select></div><div class="form-group"><label>Amount (৳) *</label><input type="number" id="feeAmt" min="0" required></div></div>
+<div class="form-group"><label>Paid (৳) *</label><input type="number" id="feePaid" min="0" required></div>
+<div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+</form></div></div>
+
+<script>
+// ==========================================
+// FIRST: Clear old corrupt data and reset
+// ==========================================
+(function(){
+    // Force reset users to fix login issue
+    var users = [
+        {id:1, username:'admin', password:'admin123', role:'admin', name:'Admin User'},
+        {id:2, username:'teacher', password:'teacher123', role:'teacher', name:'Teacher User'}
+    ];
+    localStorage.setItem('sms_users', JSON.stringify(users));
+
+    // Init other data only if not exists
+    if(!localStorage.getItem('sms_students')){
+        localStorage.setItem('sms_students', JSON.stringify([
+            {id:1001,name:'Rahim Ahmed',email:'rahim@mail.com',phone:'01712345678',dob:'2010-05-15',class:'5',section:'A',guardian:'Mr Ahmed',address:'Dhaka'},
+            {id:1002,name:'Fatima Khan',email:'fatima@mail.com',phone:'01812345678',dob:'2011-08-20',class:'4',section:'B',guardian:'Mr Khan',address:'Chittagong'},
+            {id:1003,name:'Karim Rahman',email:'karim@mail.com',phone:'01912345678',dob:'2012-03-10',class:'3',section:'A',guardian:'Mr Rahman',address:'Sylhet'},
+            {id:1004,name:'Nazia Islam',email:'nazia@mail.com',phone:'01612345678',dob:'2010-11-25',class:'5',section:'B',guardian:'Mr Islam',address:'Rajshahi'},
+            {id:1005,name:'Shakib Hasan',email:'shakib@mail.com',phone:'01512345678',dob:'2011-06-30',class:'4',section:'A',guardian:'Mr Hasan',address:'Khulna'}
+        ]));
+    }
+    if(!localStorage.getItem('sms_attendance')) localStorage.setItem('sms_attendance','[]');
+    if(!localStorage.getItem('sms_results')){
+        localStorage.setItem('sms_results', JSON.stringify([
+            {id:1,studentId:1001,exam:'First Term',subject:'Bangla',marks:85},
+            {id:2,studentId:1001,exam:'First Term',subject:'Math',marks:92},
+            {id:3,studentId:1002,exam:'First Term',subject:'Science',marks:78},
+            {id:4,studentId:1003,exam:'Mid Term',subject:'English',marks:88}
+        ]));
+    }
+    if(!localStorage.getItem('sms_fees')){
+        localStorage.setItem('sms_fees', JSON.stringify([
+            {id:1,studentId:1001,month:'January',amount:5000,paid:5000},
+            {id:2,studentId:1002,month:'January',amount:5000,paid:3000},
+            {id:3,studentId:1003,month:'January',amount:5000,paid:0}
+        ]));
+    }
+})();
+
+// ==========================================
+// HELPERS
+// ==========================================
+function g(key){ try{return JSON.parse(localStorage.getItem('sms_'+key))||[];}catch(e){return [];} }
+function s(key,data){ localStorage.setItem('sms_'+key, JSON.stringify(data)); }
+
+// ==========================================
+// AUTH - LOGIN
+// ==========================================
+document.getElementById('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    var uname = document.getElementById('loginUser').value.trim();
+    var pass = document.getElementById('loginPass').value.trim();
+    var errEl = document.getElementById('errorMsg');
+    var sucEl = document.getElementById('successMsg');
+
+    // Direct check - no dependency on localStorage for login
+    var validUsers = [
+        {username:'admin', password:'admin123', name:'Admin User', role:'admin'},
+        {username:'teacher', password:'teacher123', name:'Teacher User', role:'teacher'}
+    ];
+
+    // Also check localStorage users
+    var storedUsers = g('users');
+    var allUsers = validUsers.concat(storedUsers);
+
+    var found = null;
+    for(var i=0; i<allUsers.length; i++){
+        if(allUsers[i].username === uname && allUsers[i].password === pass){
+            found = allUsers[i];
+            break;
+        }
+    }
+
+    if(found){
+        localStorage.setItem('sms_loggedin','true');
+        localStorage.setItem('sms_user', JSON.stringify(found));
+
+        errEl.style.display = 'none';
+        sucEl.textContent = '✅ Login Successful! Redirecting...';
+        sucEl.style.display = 'block';
+
+        var btn = document.getElementById('loginBtn');
+        btn.textContent = '✓ Success!';
+        btn.style.background = '#10b981';
+
+        setTimeout(function(){
+            btn.textContent = 'Login';
+            btn.style.background = '';
+            sucEl.style.display = 'none';
+            openDash();
+        }, 800);
+    } else {
+        sucEl.style.display = 'none';
+        errEl.textContent = '❌ Wrong username or password!';
+        errEl.style.display = 'block';
+        document.getElementById('loginPass').value = '';
+        setTimeout(function(){ errEl.style.display='none'; }, 3000);
+    }
+});
+
+// ==========================================
+// AUTH - LOGOUT & CHECK
+// ==========================================
+document.getElementById('logoutBtn').addEventListener('click', function(){
+    if(confirm('Logout?')){
+        localStorage.removeItem('sms_loggedin');
+        localStorage.removeItem('sms_user');
+        document.getElementById('loginUser').value='';
+        document.getElementById('loginPass').value='';
+        openLogin();
+    }
+});
+
+function openLogin(){
+    document.getElementById('loginPage').style.display='flex';
+    document.getElementById('dashPage').style.display='none';
+}
+
+function openDash(){
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('dashPage').style.display='flex';
+    try{
+        var u = JSON.parse(localStorage.getItem('sms_user'));
+        if(u){
+            document.getElementById('userDisplay').textContent='Welcome, '+u.name;
+            document.getElementById('userAvatar').textContent=u.name.charAt(0).toUpperCase();
+        }
+    }catch(e){}
+    document.getElementById('attDate').value=new Date().toISOString().split('T')[0];
+    loadOverview();
+}
+
+// Check on load
+if(localStorage.getItem('sms_loggedin')==='true'){
+    openDash();
+} else {
+    openLogin();
+}
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+document.querySelectorAll('.nav-item').forEach(function(el){
+    el.addEventListener('click',function(e){
+        e.preventDefault();
+        goTo(this.getAttribute('data-page'));
+    });
+});
+
+function goTo(page){
+    document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active')});
+    var nav=document.querySelector('[data-page="'+page+'"]');
+    if(nav) nav.classList.add('active');
+
+    document.querySelectorAll('.page-content').forEach(function(p){p.classList.remove('active')});
+    var sec=document.getElementById(page+'Section');
+    if(sec) sec.classList.add('active');
+
+    var t={overview:'Dashboard',students:'Students',attendance:'Attendance',results:'Results',fees:'Fees'};
+    document.getElementById('pageTitle').textContent=t[page]||'Dashboard';
+
+    if(page==='overview') loadOverview();
+    if(page==='students') loadStu();
+    if(page==='results') loadRes();
+    if(page==='fees') loadFees();
+}
+
+// ==========================================
+// OVERVIEW
+// ==========================================
+function loadOverview(){
+    var stu=g('students'), att=g('attendance'), fees=g('fees');
+    var today=new Date().toISOString().split('T')[0];
+
+    document.getElementById('statTotal').textContent=stu.length;
+
+    var tAtt=att.filter(function(a){return a.date===today});
+    document.getElementById('statPresent').textContent=tAtt.filter(function(a){return a.status==='present'}).length;
+    document.getElementById('statAbsent').textContent=tAtt.filter(function(a){return a.status==='absent'}).length;
+
+    var tp=0; fees.forEach(function(f){tp+=f.paid});
+    document.getElementById('statFees').textContent='৳'+tp.toLocaleString();
+
+    var rc=stu.slice(-5).reverse(), tb=document.getElementById('recentBody');
+    if(!rc.length){tb.innerHTML='<tr><td colspan="4" class="text-center">No students</td></tr>';return;}
+    var h='';rc.forEach(function(r){h+='<tr><td>'+r.id+'</td><td>'+r.name+'</td><td>Class '+r.class+'-'+r.section+'</td><td><span class="badge badge-success">Active</span></td></tr>'});
+    tb.innerHTML=h;
+}
+
+// ==========================================
+// STUDENTS
+// ==========================================
+function loadStu(list){
+    var stu=list||g('students'), tb=document.getElementById('stuBody');
+    if(!stu.length){tb.innerHTML='<tr><td colspan="7" class="text-center">No students</td></tr>';return;}
+    var h='';stu.forEach(function(s){
+        h+='<tr><td>'+s.id+'</td><td>'+s.name+'</td><td>'+s.email+'</td><td>'+s.phone+'</td><td>Class '+s.class+'</td><td>'+s.section+'</td>';
+        h+='<td><div class="btn-group"><button class="btn-edit" onclick="editStu('+s.id+')">Edit</button><button class="btn-danger" onclick="delStu('+s.id+')">Delete</button></div></td></tr>';
+    });tb.innerHTML=h;
+}
+
+function openStuModal(id){
+    document.getElementById('stuForm').reset();
+    document.getElementById('stuEditId').value='';
+    if(id){
+        var stu=g('students'),s=stu.find(function(x){return x.id===id});
+        if(s){
+            document.getElementById('stuModalTitle').textContent='Edit Student';
+            document.getElementById('stuEditId').value=s.id;
+            document.getElementById('stuName').value=s.name;
+            document.getElementById('stuEmail').value=s.email;
+            document.getElementById('stuPhone').value=s.phone;
+            document.getElementById('stuDOB').value=s.dob;
+            document.getElementById('stuClass').value=s.class;
+            document.getElementById('stuSection').value=s.section;
+            document.getElementById('stuGuardian').value=s.guardian||'';
+            document.getElementById('stuAddr').value=s.address||'';
+        }
+    } else { document.getElementById('stuModalTitle').textContent='Add Student'; }
+    document.getElementById('stuModal').classList.add('show');
+}
+
+function saveStu(e){
+    e.preventDefault();
+    var stu=g('students'), eid=document.getElementById('stuEditId').value;
+    var d={
+        id:eid?parseInt(eid):Date.now(),
+        name:document.getElementById('stuName').value.trim(),
+        email:document.getElementById('stuEmail').value.trim(),
+        phone:document.getElementById('stuPhone').value.trim(),
+        dob:document.getElementById('stuDOB').value,
+        class:document.getElementById('stuClass').value,
+        section:document.getElementById('stuSection').value,
+        guardian:document.getElementById('stuGuardian').value.trim(),
+        address:document.getElementById('stuAddr').value.trim()
+    };
+    if(eid){var idx=stu.findIndex(function(x){return x.id===parseInt(eid)});if(idx!==-1)stu[idx]=d;}
+    else stu.push(d);
+    s('students',stu);closeModal();loadStu();loadOverview();
+    alert(eid?'Updated!':'Added!');
+}
+
+function editStu(id){openStuModal(id)}
+
+function delStu(id){
+    if(!confirm('Delete student?'))return;
+    var stu=g('students').filter(function(x){return x.id!==id});
+    s('students',stu);
+    s('results',g('results').filter(function(r){return r.studentId!==id}));
+    s('fees',g('fees').filter(function(f){return f.studentId!==id}));
+    loadStu();loadOverview();
+}
+
+function doSearch(){
+    var t=document.getElementById('searchBox').value.toLowerCase().trim();
+    if(!t){loadStu();return;}
+    var f=g('students').filter(function(x){
+        return x.name.toLowerCase().indexOf(t)!==-1||x.email.toLowerCase().indexOf(t)!==-1||x.id.toString().indexOf(t)!==-1||x.phone.indexOf(t)!==-1;
+    });loadStu(f);
+}
+
+// ==========================================
+// ATTENDANCE
+// ==========================================
+var tmpAtt={};
+
+function loadAtt(){
+    var cls=document.getElementById('attClass').value, dt=document.getElementById('attDate').value;
+    if(!cls){alert('Select a class!');return;}
+    if(!dt){alert('Select a date!');return;}
+    var stu=g('students').filter(function(x){return x.class===cls});
+    if(!stu.length){document.getElementById('attList').innerHTML='<p class="text-center">No students in this class</p>';document.getElementById('saveAttBtn').style.display='none';return;}
+
+    var att=g('attendance');tmpAtt={};
+    var h='';stu.forEach(function(x){
+        var ex=att.find(function(a){return a.studentId===x.id&&a.date===dt});
+        var st=ex?ex.status:'';if(st)tmpAtt[x.id]=st;
+        h+='<div class="attendance-item"><div class="student-info"><h4>'+x.name+'</h4><p>ID: '+x.id+' | Class '+x.class+'-'+x.section+'</p></div>';
+        h+='<div class="attendance-actions"><button class="att-btn '+(st==='present'?'p-active':'')+'" id="p'+x.id+'" onclick="mAtt('+x.id+',\'present\')">Present</button>';
+        h+='<button class="att-btn '+(st==='absent'?'a-active':'')+'" id="a'+x.id+'" onclick="mAtt('+x.id+',\'absent\')">Absent</button></div></div>';
+    });
+    document.getElementById('attList').innerHTML=h;
+    document.getElementById('saveAttBtn').style.display='block';
+}
+
+function mAtt(sid,status){
+    tmpAtt[sid]=status;
+    document.getElementById('p'+sid).classList.remove('p-active');
+    document.getElementById('a'+sid).classList.remove('a-active');
+    if(status==='present') document.getElementById('p'+sid).classList.add('p-active');
+    else document.getElementById('a'+sid).classList.add('a-active');
+}
+
+function saveAtt(){
+    var cls=document.getElementById('attClass').value,dt=document.getElementById('attDate').value;
+    if(!Object.keys(tmpAtt).length){alert('Mark at least one student!');return;}
+    var att=g('attendance').filter(function(a){return !(a.date===dt&&a.class===cls)});
+    for(var sid in tmpAtt){
+        att.push({id:Date.now()+Math.floor(Math.random()*9999),studentId:parseInt(sid),date:dt,class:cls,status:tmpAtt[sid]});
+    }
+    s('attendance',att);tmpAtt={};alert('Saved!');loadOverview();
+}
+
+// ==========================================
+// RESULTS
+// ==========================================
+function loadRes(){
+    var res=g('results'),stu=g('students'),fc=document.getElementById('filterResClass').value;
+    var filtered=res;
+    if(fc){var ids=stu.filter(function(x){return x.class===fc}).map(function(x){return x.id});filtered=res.filter(function(r){return ids.indexOf(r.studentId)!==-1})}
+    var tb=document.getElementById('resBody');
+    if(!filtered.length){tb.innerHTML='<tr><td colspan="6" class="text-center">No results</td></tr>';return;}
+    var h='';filtered.forEach(function(r){
+        var st=stu.find(function(x){return x.id===r.studentId});
+        var gr=cGrade(r.marks),gc=grColor(gr);
+        h+='<tr><td>'+(st?st.name:'?')+' ('+r.studentId+')</td><td>'+r.exam+'</td><td>'+r.subject+'</td><td>'+r.marks+'</td>';
+        h+='<td><span class="badge badge-'+gc+'">'+gr+'</span></td>';
+        h+='<td><button class="btn-danger" onclick="delRes('+r.id+')">Delete</button></td></tr>';
+    });tb.innerHTML=h;
+}
+
+function openResModal(){
+    document.getElementById('resForm').reset();
+    var stu=g('students'),o='<option value="">Select</option>';
+    stu.forEach(function(x){o+='<option value="'+x.id+'">'+x.name+' ('+x.id+')</option>'});
+    document.getElementById('resStu').innerHTML=o;
+    document.getElementById('resModal').classList.add('show');
+}
+
+function saveRes(e){
+    e.preventDefault();var res=g('results');
+    res.push({id:Date.now(),studentId:parseInt(document.getElementById('resStu').value),exam:document.getElementById('resExam').value,subject:document.getElementById('resSub').value,marks:parseInt(document.getElementById('resMarks').value)});
+    s('results',res);closeModal();loadRes();alert('Saved!');
+}
+
+function delRes(id){if(!confirm('Delete?'))return;s('results',g('results').filter(function(r){return r.id!==id}));loadRes();}
+
+function cGrade(m){if(m>=80)return'A+';if(m>=70)return'A';if(m>=60)return'A-';if(m>=50)return'B';if(m>=40)return'C';if(m>=33)return'D';return'F'}
+function grColor(g){if(g==='A+'||g==='A')return'success';if(g==='A-'||g==='B')return'primary';if(g==='C'||g==='D')return'warning';return'danger'}
+
+// ==========================================
+// FEES
+// ==========================================
+function loadFees(){
+    var fees=g('fees'),stu=g('students'),ff=document.getElementById('filterFee').value;
+    var filtered=fees;
+    if(ff) filtered=fees.filter(function(f){return fSt(f)===ff});
+    var tb=document.getElementById('feeBody');
+    if(!filtered.length){tb.innerHTML='<tr><td colspan="6" class="text-center">No records</td></tr>';return;}
+    var h='';filtered.forEach(function(f){
+        var st=stu.find(function(x){return x.id===f.studentId});
+        var status=fSt(f),sc=status==='paid'?'success':(status==='partial'?'warning':'danger');
+        h+='<tr><td>'+(st?st.name:'?')+'</td><td>'+f.month+'</td><td>৳'+f.amount.toLocaleString()+'</td><td>৳'+f.paid.toLocaleString()+'</td>';
+        h+='<td><span class="badge badge-'+sc+'">'+status.charAt(0).toUpperCase()+status.slice(1)+'</span></td>';
+        h+='<td><div class="btn-group">';
+        if(status!=='paid') h+='<button class="btn-edit" onclick="payF('+f.id+')">Pay</button>';
+        h+='<button class="btn-danger" onclick="delF('+f.id+')">Del</button></div></td></tr>';
+    });tb.innerHTML=h;
+}
+
+function fSt(f){if(f.paid>=f.amount)return'paid';if(f.paid>0)return'partial';return'unpaid'}
+
+function openFeeModal(){
+    document.getElementById('feeForm').reset();
+    var stu=g('students'),o='<option value="">Select</option>';
+    stu.forEach(function(x){o+='<option value="'+x.id+'">'+x.name+'</option>'});
+    document.getElementById('feeStu').innerHTML=o;
+    document.getElementById('feeModalBox').classList.add('show');
+}
+
+function saveFee(e){
+    e.preventDefault();var fees=g('fees');
+    var amt=parseInt(document.getElementById('feeAmt').value),pd=parseInt(document.getElementById('feePaid').value);
+    if(pd>amt){alert('Paid > Amount!');return;}
+    fees.push({id:Date.now(),studentId:parseInt(document.getElementById('feeStu').value),month:document.getElementById('feeMon').value,amount:amt,paid:pd});
+    s('fees',fees);closeModal();loadFees();loadOverview();alert('Saved!');
+}
+
+function payF(id){
+    var fees=g('fees'),f=fees.find(function(x){return x.id===id});if(!f)return;
+    var rem=f.amount-f.paid,p=prompt('Remaining: ৳'+rem+'\nEnter amount:',rem);
+    if(!p)return;p=parseInt(p);if(isNaN(p)||p<=0||p>rem){alert('Invalid!');return;}
+    f.paid+=p;s('fees',fees);loadFees();loadOverview();
+}
+
+function delF(id){if(!confirm('Delete?'))return;s('fees',g('fees').filter(function(f){return f.id!==id}));loadFees();loadOverview();}
+
+// ==========================================
+// MODAL
+// ==========================================
+function closeModal(){document.querySelectorAll('.modal').forEach(function(m){m.classList.remove('show')})}
+window.addEventListener('click',function(e){if(e.target.classList.contains('modal'))closeModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+</script>
+</body>
+</html>
